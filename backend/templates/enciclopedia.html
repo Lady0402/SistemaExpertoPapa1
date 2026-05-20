@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enciclopedia de Plagas - Sistema Experto Papa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #15803d;
+            --primary-dark: #166534;
+            --primary-light: #22c55e;
+            --secondary: #f0fdf4;
+            --accent: #fbbf24;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --bg-light: #f8fafc;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-light);
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 16px 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            color: var(--white);
+            font-weight: 600;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.25);
+            color: var(--white);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 48px 24px;
+            color: var(--white);
+            text-align: center;
+        }
+
+        .hero-section h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 0 12px 0;
+        }
+
+        .hero-section p {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin: 0;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Search and Filter */
+        .filter-section {
+            max-width: 1200px;
+            margin: -30px auto 0;
+            padding: 0 24px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .filter-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-wrapper {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 14px 14px 48px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 12px 20px;
+            border: 2px solid #e5e7eb;
+            background: var(--white);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-tab:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-tab.active {
+            background: var(--secondary);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 24px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        /* Disease Cards Grid */
+        .diseases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .disease-card {
+            background: var(--white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .disease-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .disease-card-header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .disease-info {
+            flex: 1;
+        }
+
+        .disease-name {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 4px 0;
+        }
+
+        .disease-scientific {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .severity-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .severity-alta {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .severity-media {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .severity-baja {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .disease-card-body {
+            padding: 0 20px 20px;
+        }
+
+        .disease-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .symptoms-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .symptom-tag {
+            padding: 4px 10px;
+            background: #f3f4f6;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .disease-card-footer {
+            padding: 16px 20px;
+            background: var(--bg-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .affected-parts {
+            display: flex;
+            gap: 12px;
+        }
+
+        .affected-part {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .affected-part i {
+            color: var(--primary);
+        }
+
+        .btn-details {
+            padding: 8px 16px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-details:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Disease Detail Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .modal-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+        }
+
+        .modal-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        .btn-close-modal {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: var(--white);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: background 0.2s;
+        }
+
+        .btn-close-modal:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .detail-section {
+            margin-bottom: 28px;
+        }
+
+        .detail-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0 0 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        .detail-section-title i {
+            color: var(--primary);
+        }
+
+        .symptoms-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .symptom-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            background: var(--bg-light);
+            border-radius: 10px;
+        }
+
+        .symptom-item i {
+            color: var(--warning);
+            margin-top: 2px;
+        }
+
+        .symptom-text {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .treatment-card {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border: 1px solid #86efac;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .treatment-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .treatment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .treatment-name {
+            font-weight: 600;
+            color: var(--primary-dark);
+            font-size: 1rem;
+        }
+
+        .treatment-type {
+            padding: 4px 10px;
+            background: var(--white);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .treatment-details {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .treatment-details p {
+            margin: 0 0 8px 0;
+        }
+
+        .treatment-details strong {
+            color: var(--primary-dark);
+        }
+
+        .prevention-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .prevention-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px;
+            background: var(--bg-light);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .prevention-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .prevention-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .prevention-text {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .conditions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .condition-card {
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .condition-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .condition-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .condition-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* No Results */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .no-results i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .no-results h3 {
+            margin: 0 0 8px 0;
+            color: var(--text-primary);
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 32px 16px;
+            }
+
+            .hero-section h1 {
+                font-size: 1.6rem;
+            }
+
+            .filter-section {
+                padding: 0 16px;
+            }
+
+            .filter-card {
+                padding: 16px;
+            }
+
+            .search-wrapper {
+                flex-direction: column;
+            }
+
+            .filter-tabs {
+                width: 100%;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 8px;
+            }
+
+            .filter-tab {
+                flex-shrink: 0;
+            }
+
+            .main-content {
+                padding: 0 16px;
+            }
+
+            .diseases-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                border-radius: 16px 16px 0 0;
+                max-height: 95vh;
+            }
+
+            .symptoms-list {
+                grid-template-columns: 1fr;
+            }
+
+            .conditions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Scrollbar */
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar-custom">
+        <div class="navbar-content">
+            <a href="{{ url_for('api.dashboard') }}" class="navbar-brand">
+                <i class="fas fa-seedling"></i>
+                Sistema Experto Papa
+            </a>
+            <a href="{{ url_for('api.dashboard') }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+                Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero-section">
+        <h1><i class="fas fa-book-medical me-2"></i>Enciclopedia de Plagas y Enfermedades</h1>
+        <p>Informacion detallada sobre las principales enfermedades del cultivo de papa, sintomas, tratamientos y medidas de prevencion</p>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="filter-section">
+        <div class="filter-card">
+            <div class="search-wrapper">
+                <div class="search-input-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input 
+                        type="text" 
+                        class="search-input" 
+                        id="searchInput"
+                        placeholder="Buscar por nombre, sintoma o tratamiento..."
+                    >
+                </div>
+                <div class="filter-tabs" id="filterTabs">
+                    <button class="filter-tab active" data-filter="todas">Todas</button>
+                    <button class="filter-tab" data-filter="alta">Severidad Alta</button>
+                    <button class="filter-tab" data-filter="media">Severidad Media</button>
+                    <button class="filter-tab" data-filter="fungica">Fungicas</button>
+                    <button class="filter-tab" data-filter="bacteriana">Bacterianas</button>
+                    <button class="filter-tab" data-filter="viral">Virales</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <h2 class="section-title">
+            <i class="fas fa-virus"></i>
+            Enfermedades Registradas
+            <span id="resultCount" style="font-size: 0.9rem; color: var(--text-secondary); font-weight: normal;"></span>
+        </h2>
+
+        <div class="diseases-grid" id="diseasesGrid">
+            <!-- Cards will be inserted here -->
+        </div>
+
+        <div class="no-results" id="noResults" style="display: none;">
+            <i class="fas fa-search"></i>
+            <h3>No se encontraron resultados</h3>
+            <p>Intenta con otros terminos de busqueda o cambia los filtros</p>
+        </div>
+    </main>
+
+    <!-- Disease Detail Modal -->
+    <div class="modal-overlay" id="diseaseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-header-content">
+                    <div>
+                        <h2 class="modal-title" id="modalTitle">Nombre de Enfermedad</h2>
+                        <p class="modal-subtitle" id="modalSubtitle">Nombre cientifico</p>
+                    </div>
+                    <button class="btn-close-modal" id="btnCloseModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Disease data from backend
+        const diseases = {{ plagas_json|safe }};
+
+        // State
+        let currentFilter = 'todas';
+        let searchQuery = '';
+
+        // DOM Elements
+        const searchInput = document.getElementById('searchInput');
+        const filterTabs = document.getElementById('filterTabs');
+        const diseasesGrid = document.getElementById('diseasesGrid');
+        const noResults = document.getElementById('noResults');
+        const resultCount = document.getElementById('resultCount');
+        const diseaseModal = document.getElementById('diseaseModal');
+        const btnCloseModal = document.getElementById('btnCloseModal');
+
+        // Filter diseases
+        function filterDiseases() {
+            const query = searchQuery.toLowerCase();
+            
+            return diseases.filter(disease => {
+                // Search filter
+                const matchesSearch = !query || 
+                    disease.nombre.toLowerCase().includes(query) ||
+                    (disease.nombre_cientifico && disease.nombre_cientifico.toLowerCase().includes(query)) ||
+                    disease.sintomas.some(s => s.toLowerCase().includes(query)) ||
+                    (disease.tratamientos && disease.tratamientos.some(t => 
+                        t.producto.toLowerCase().includes(query) ||
+                        t.ingrediente_activo.toLowerCase().includes(query)
+                    ));
+
+                // Category filter
+                let matchesFilter = true;
+                if (currentFilter === 'alta') {
+                    matchesFilter = disease.severidad === 'Alta';
+                } else if (currentFilter === 'media') {
+                    matchesFilter = disease.severidad === 'Media';
+                } else if (currentFilter === 'fungica') {
+                    matchesFilter = disease.tipo === 'fungica' || disease.tipo === 'oomiceto';
+                } else if (currentFilter === 'bacteriana') {
+                    matchesFilter = disease.tipo === 'bacteriana';
+                } else if (currentFilter === 'viral') {
+                    matchesFilter = disease.tipo === 'viral' || disease.tipo === 'fitoplasma';
+                }
+
+                return matchesSearch && matchesFilter;
+            });
+        }
+
+        // Render disease cards
+        function renderDiseases() {
+            const filtered = filterDiseases();
+            
+            if (filtered.length === 0) {
+                diseasesGrid.innerHTML = '';
+                noResults.style.display = 'block';
+                resultCount.textContent = '';
+                return;
+            }
+
+            noResults.style.display = 'none';
+            resultCount.textContent = `(${filtered.length} ${filtered.length === 1 ? 'enfermedad' : 'enfermedades'})`;
+
+            diseasesGrid.innerHTML = filtered.map(disease => `
+                <div class="disease-card" data-id="${disease.id}">
+                    <div class="disease-card-header">
+                        <div class="disease-info">
+                            <h3 class="disease-name">${disease.nombre}</h3>
+                            <p class="disease-scientific">${disease.nombre_cientifico || 'Sin nombre cientifico'}</p>
+                        </div>
+                        <span class="severity-badge severity-${disease.severidad.toLowerCase()}">${disease.severidad}</span>
+                    </div>
+                    <div class="disease-card-body">
+                        <p class="disease-description">${disease.descripcion || 'Sin descripcion disponible.'}</p>
+                        <div class="symptoms-preview">
+                            ${disease.sintomas.slice(0, 4).map(s => `<span class="symptom-tag">${s}</span>`).join('')}
+                            ${disease.sintomas.length > 4 ? `<span class="symptom-tag">+${disease.sintomas.length - 4} mas</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="disease-card-footer">
+                        <div class="affected-parts">
+                            ${disease.afecta_hojas ? '<span class="affected-part"><i class="fas fa-leaf"></i> Hojas</span>' : ''}
+                            ${disease.afecta_tuberculo ? '<span class="affected-part"><i class="fas fa-circle"></i> Tuberculo</span>' : ''}
+                            ${disease.afecta_tallo ? '<span class="affected-part"><i class="fas fa-grip-lines-vertical"></i> Tallo</span>' : ''}
+                        </div>
+                        <button class="btn-details">Ver detalles</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add click listeners
+            document.querySelectorAll('.disease-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = card.dataset.id;
+                    const disease = diseases.find(d => d.id === id);
+                    if (disease) openDiseaseModal(disease);
+                });
+            });
+        }
+
+        // Open disease modal
+        function openDiseaseModal(disease) {
+            document.getElementById('modalTitle').textContent = disease.nombre;
+            document.getElementById('modalSubtitle').textContent = disease.nombre_cientifico || '';
+
+            const modalBody = document.getElementById('modalBody');
+            
+            let treatmentsHtml = '';
+            if (disease.tratamientos && disease.tratamientos.length > 0) {
+                treatmentsHtml = disease.tratamientos.map(t => `
+                    <div class="treatment-card">
+                        <div class="treatment-header">
+                            <span class="treatment-name">${t.producto}</span>
+                            <span class="treatment-type">${t.tipo || 'Tratamiento'}</span>
+                        </div>
+                        <div class="treatment-details">
+                            <p><strong>Ingrediente activo:</strong> ${t.ingrediente_activo}</p>
+                            <p><strong>Dosis:</strong> ${t.dosis}</p>
+                            <p><strong>Aplicacion:</strong> ${t.modo_aplicacion}</p>
+                            ${t.intervalo_aplicacion ? `<p><strong>Intervalo:</strong> ${t.intervalo_aplicacion}</p>` : ''}
+                            ${t.periodo_carencia ? `<p><strong>Periodo de carencia:</strong> ${t.periodo_carencia}</p>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                treatmentsHtml = '<p style="color: var(--text-secondary);">No hay tratamientos registrados para esta enfermedad.</p>';
+            }
+
+            let preventionHtml = '';
+            if (disease.prevencion && disease.prevencion.length > 0) {
+                preventionHtml = disease.prevencion.map((p, i) => `
+                    <li class="prevention-item">
+                        <div class="prevention-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <span class="prevention-text">${p}</span>
+                    </li>
+                `).join('');
+            } else {
+                preventionHtml = '<p style="color: var(--text-secondary);">No hay medidas de prevencion registradas.</p>';
+            }
+
+            modalBody.innerHTML = `
+                <!-- Description -->
+                <div class="detail-section">
+                    <h3 class="detail-section-title">
+                        <i class="fas fa-info-circle"></i>
+                        Descripcion
+                    </h3>
+                    <p style="color: var(--text-primary); line-height: 1.7;">${disease.descripcion || 'Sin descripcion disponible.'}</p>
+                </div>
+
+                <!-- Favorable Conditions -->
+                <div class="detail-section">
+                    <h3 class="detail-section-title">
+                        <i class="fas fa-cloud-sun"></i>
+                        Condiciones Favorables
+                    </h3>
+                    <div class="conditions-grid">
+                        ${disease.temperatura_favorable ? `
+                            <div class="condition-card">
+                                <div class="condition-icon"><i class="fas fa-thermometer-half"></i></div>
+                                <div class="condition-label">Temperatura</div>
+                                <div class="condition-value">${disease.temperatura_favorable}</div>
+                            </div>
+                        ` : ''}
+                        ${disease.humedad_favorable ? `
+                            <div class="condition-card">
+                                <div class="condition-icon"><i class="fas fa-tint"></i></div>
+                                <div class="condition-label">Humedad</div>
+                                <div class="condition-value">${disease.humedad_favorable}</div>
+                            </div>
+                        ` : ''}
+                        ${disease.epoca_riesgo ? `
+                            <div class="condition-card">
+                                <div class="condition-icon"><i class="fas fa-calendar-alt"></i></div>
+                                <div class="condition-label">Epoca de riesgo</div>
+                                <div class="condition-value">${disease.epoca_riesgo}</div>
+                            </div>
+                        ` : ''}
+                        <div class="condition-card">
+                            <div class="condition-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="condition-label">Severidad</div>
+                            <div class="condition-value">${disease.severidad}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Symptoms -->
+                <div class="detail-section">
+                    <h3 class="detail-section-title">
+                        <i class="fas fa-stethoscope"></i>
+                        Sintomas
+                    </h3>
+                    <div class="symptoms-list">
+                        ${disease.sintomas.map(s => `
+                            <div class="symptom-item">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span class="symptom-text">${s}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Treatments -->
+                <div class="detail-section">
+                    <h3 class="detail-section-title">
+                        <i class="fas fa-prescription-bottle-alt"></i>
+                        Tratamientos Recomendados
+                    </h3>
+                    ${treatmentsHtml}
+                </div>
+
+                <!-- Prevention -->
+                <div class="detail-section">
+                    <h3 class="detail-section-title">
+                        <i class="fas fa-shield-virus"></i>
+                        Medidas de Prevencion
+                    </h3>
+                    <ul class="prevention-list">
+                        ${preventionHtml}
+                    </ul>
+                </div>
+            `;
+
+            diseaseModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close modal
+        function closeDiseaseModal() {
+            diseaseModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderDiseases();
+        });
+
+        filterTabs.addEventListener('click', (e) => {
+            const tab = e.target.closest('.filter-tab');
+            if (!tab) return;
+
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentFilter = tab.dataset.filter;
+            renderDiseases();
+        });
+
+        btnCloseModal.addEventListener('click', closeDiseaseModal);
+
+        diseaseModal.addEventListener('click', (e) => {
+            if (e.target === diseaseModal) {
+                closeDiseaseModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDiseaseModal();
+            }
+        });
+
+        // Initial render
+        renderDiseases();
+    </script>
+</body>
+</html>

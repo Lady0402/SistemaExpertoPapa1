@@ -176,6 +176,40 @@ def deteccion():
     """Detección por imagen integrada en el chatbot conversacional."""
     return redirect(url_for('api.chatbot', modo='imagen'))
 
+
+@api.route('/enciclopedia')
+@login_required
+def enciclopedia():
+    """Enciclopedia completa de plagas y enfermedades con tratamientos."""
+    plagas_lista = []
+    for clave, plaga in plagas.items():
+        if clave == 'sin_diagnostico':
+            continue
+        plagas_lista.append({
+            'id': clave,
+            'nombre': plaga.get('nombre', clave),
+            'nombre_cientifico': plaga.get('nombre_cientifico', ''),
+            'descripcion': plaga.get('descripcion', ''),
+            'tipo': plaga.get('tipo', 'desconocido'),
+            'severidad': plaga.get('severidad', 'Media'),
+            'sintomas': plaga.get('sintomas', []),
+            'afecta_hojas': plaga.get('afecta_hojas', False),
+            'afecta_tuberculo': plaga.get('afecta_tuberculo', False),
+            'afecta_tallo': plaga.get('afecta_tallo', False),
+            'tratamientos': plaga.get('tratamientos', []),
+            'prevencion': plaga.get('prevencion', []),
+            'temperatura_favorable': plaga.get('temperatura_favorable', ''),
+            'humedad_favorable': plaga.get('humedad_favorable', ''),
+            'epoca_riesgo': plaga.get('epoca_riesgo', ''),
+        })
+    
+    # Ordenar por severidad y nombre
+    severidad_orden = {'Alta': 0, 'Media': 1, 'Baja': 2}
+    plagas_lista.sort(key=lambda x: (severidad_orden.get(x['severidad'], 1), x['nombre']))
+    
+    return render_template('enciclopedia.html', plagas_json=json.dumps(plagas_lista, ensure_ascii=False))
+
+
 # ============= UTILIDADES DEL SISTEMA EXPERTO =============
 
 def procesar_y_guardar_consulta(usuario_id, texto):
