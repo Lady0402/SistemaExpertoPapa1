@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Experto - Plagas de Papa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #1e7a46 0%, #14532d 100%); min-height: 100vh; }
+        .navbar { background: rgba(0,0,0,.25) !important; }
+        .chat-container { max-width: 960px; margin: 20px auto; background: #fff; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.25); overflow: hidden; }
+        .chat-header { background: linear-gradient(135deg, #1e7a46, #14532d); color: #fff; padding: 24px; }
+        .messages-wrapper { height: 62vh; overflow-y: auto; padding: 20px; background: #f4f6f8; }
+        .message { display: flex; margin-bottom: 14px; }
+        .message.user { justify-content: flex-end; }
+        .bubble { max-width: 82%; padding: 14px 18px; border-radius: 14px; line-height: 1.55; white-space: pre-wrap; }
+        .bubble.user { background: #1e7a46; color: #fff; border-bottom-right-radius: 4px; }
+        .bubble.bot { background: #fff; border: 1px solid #dee2e6; color: #212529; border-bottom-left-radius: 4px; }
+        .badge-fuente { font-size: 0.7rem; margin-bottom: 8px; }
+        .mode-btn.active { background: #1e7a46 !important; border-color: #1e7a46 !important; color: #fff !important; }
+        .timestamp { font-size: 0.72rem; color: #6c757d; margin-top: 4px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand"><i class="fas fa-seedling"></i> Sistema Experto — Papa</span>
+            <a href="{{ url_for('api.dashboard') }}" class="btn btn-outline-light btn-sm"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="chat-container">
+        <div class="chat-header text-center">
+            <h2 class="mb-1"><i class="fas fa-brain"></i> Asistente Agrónomo</h2>
+            <p class="mb-0 small opacity-90">Sistema experto + modelo entrenado + Ollama (conversación)</p>
+        </div>
+
+        <div class="messages-wrapper" id="messages"></div>
+
+        <div class="p-3 border-top bg-white">
+            <div class="btn-group w-100 mb-2">
+                <button type="button" class="btn btn-outline-success mode-btn active" data-mode="texto">
+                    <i class="fas fa-comments"></i> Texto
+                </button>
+                <button type="button" class="btn btn-outline-success mode-btn" data-mode="imagen">
+                    <i class="fas fa-camera"></i> Imagen (CNN)
+                </button>
+            </div>
+
+            <form id="formTexto" class="d-flex gap-2">
+                <textarea id="inputTexto" class="form-control" rows="2" placeholder="Ej: manchas marrones en las hojas de papa..." required></textarea>
+                <button type="submit" class="btn btn-success align-self-end"><i class="fas fa-paper-plane"></i></button>
+            </form>
+
+            <form id="formImagen" class="d-none flex-column gap-2">
+                <div class="d-flex gap-2 flex-wrap">
+                    <label class="btn btn-outline-secondary mb-0">
+                        <i class="fas fa-upload"></i> Foto
+                        <input type="file" id="uploadImagen" accept="image/*" class="d-none" required>
+                    </label>
+                    <textarea id="inputPregunta" class="form-control flex-grow-1" rows="2" placeholder="(Opcional) Pregunta sobre la foto"></textarea>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-search"></i> Analizar</button>
+                </div>
+                <div id="previsualizacion"></div>
+            </form>
+            <small class="text-muted d-block mt-2">
+                Diagnóstico por síntomas o foto. Luego: «¿por qué se da?» o «¿cómo lo trato?»
+            </small>
+        </div>
+    </div>
+
+    <script>
+        const messagesEl = document.getElementById('messages');
+        const formTexto = document.getElementById('formTexto');
+        const formImagen = document.getElementById('formImagen');
+        const inputTexto = document.getElementById('inputTexto');
+        const uploadImagen = document.getElementById('uploadImagen');
+        const prevDiv = document.getElementById('previsualizacion');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+
+        function formatText(text) {
+            if (!text) return '';
+            return text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+        }
+
+        function badgeFuente(fuente) {
+            const map = {
+                'sistema_experto': ['Sistema experto', 'success'],
+                'modelo+sistema_experto': ['Modelo + Sistema experto', 'primary'],
+                'ollama+experto': ['Ollama + Experto', 'info'],
+                'ollama': ['Ollama', 'info'],
+                'local': ['Respuesta local', 'secondary'],
+            };
+            const [label, color] = map[fuente] || ['Asistente', 'dark'];
+            return `<span class="badge bg-${color} badge-fuente">${label}</span>`;
+        }
+
+        function addMessage(text, author, opts = {}) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message ' + (author === 'user' ? 'user' : 'bot');
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble ' + author;
+            if (opts.fuente && author === 'bot') {
+                bubble.innerHTML = badgeFuente(opts.fuente) + formatText(text);
+            } else if (opts.html) {
+                bubble.innerHTML = text;
+            } else {
+                bubble.innerHTML = formatText(text);
+            }
+            msgDiv.appendChild(bubble);
+            if (opts.timestamp) {
+                const t = document.createElement('div');
+                t.className = 'timestamp text-end';
+                t.textContent = new Date(opts.timestamp).toLocaleTimeString();
+                msgDiv.appendChild(t);
+            }
+            messagesEl.appendChild(msgDiv);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        function addTyping() {
+            const el = document.createElement('div');
+            el.id = 'typing';
+            el.className = 'message bot';
+            el.innerHTML = '<div class="bubble bot"><span class="spinner-border spinner-border-sm"></span> Analizando imagen...</div>';
+            messagesEl.appendChild(el);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+        function removeTyping() { document.getElementById('typing')?.remove(); }
+
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const modo = btn.dataset.mode;
+                formTexto.classList.toggle('d-none', modo !== 'texto');
+                formTexto.classList.toggle('d-flex', modo === 'texto');
+                formImagen.classList.toggle('d-none', modo !== 'imagen');
+            });
+        });
+
+        uploadImagen.addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => { prevDiv.innerHTML = `<img src="${ev.target.result}" class="img-thumbnail" style="max-height:120px">`; };
+            r.readAsDataURL(f);
+        });
+
+        formTexto.addEventListener('submit', async e => {
+            e.preventDefault();
+            const texto = inputTexto.value.trim();
+            if (!texto) return;
+            addMessage(texto, 'user');
+            inputTexto.value = '';
+            addTyping();
+            try {
+                const resp = await fetch('/api/chat-texto', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pregunta: texto }),
+                });
+                const data = await resp.json();
+                removeTyping();
+                if (data.success) {
+                    addMessage(data.respuesta, 'bot', { fuente: data.fuente, timestamp: data.timestamp });
+                } else {
+                    addMessage('Error: ' + (data.error || 'desconocido'), 'bot');
+                }
+            } catch (err) {
+                removeTyping();
+                addMessage('Error: ' + err.message, 'bot');
+            }
+        });
+
+        formImagen.addEventListener('submit', async e => {
+            e.preventDefault();
+            const archivo = uploadImagen.files[0];
+            if (!archivo) return;
+            const pregunta = document.getElementById('inputPregunta').value.trim();
+            const fd = new FormData();
+            fd.append('imagen', archivo);
+            if (pregunta) fd.append('pregunta', pregunta);
+
+            const reader = new FileReader();
+            reader.onload = ev => addMessage(`<img src="${ev.target.result}" class="img-thumbnail" style="max-width:220px">`, 'user', { html: true });
+            reader.readAsDataURL(archivo);
+
+            addTyping();
+            try {
+                const resp = await fetch('/api/chat-imagen', { method: 'POST', body: fd });
+                const data = await resp.json();
+                removeTyping();
+                if (!data.success) {
+                    addMessage('Error: ' + (data.error || 'análisis fallido'), 'bot');
+                    return;
+                }
+                let txt = data.respuesta || data.respuesta_conversacional || '';
+                addMessage(txt, 'bot', { fuente: data.fuente || 'modelo+sistema_experto', timestamp: data.timestamp });
+                uploadImagen.value = '';
+                document.getElementById('inputPregunta').value = '';
+                prevDiv.innerHTML = '';
+            } catch (err) {
+                removeTyping();
+                addMessage('Error: ' + err.message, 'bot');
+            }
+        });
+
+        addMessage(
+            '¡Hola! Asistente para **cultivo de papa**.\n\n' +
+            '• **Texto**: síntomas → sistema experto + tratamiento\n' +
+            '• **Imagen**: tu **modelo entrenado** + sistema experto\n' +
+            '• **Ollama**: respuestas conversacionales (si está activo)\n\n' +
+            'No escribas solo «¿Qué enfermedad tiene mi papa?». Describe manchas, hojas, tallos o sube una foto para obtener un diagnóstico.',
+            'bot', { fuente: 'local' }
+        );
+
+        const modoInicial = {{ modo_inicial|tojson }};
+        if (modoInicial === 'imagen') {
+            document.querySelector('[data-mode="imagen"]')?.click();
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

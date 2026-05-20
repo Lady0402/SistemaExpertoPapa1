@@ -1,0 +1,30 @@
+SISTEMA_EXPERTO_PAPA/
+│
+├── backend/
+│   ├── app.py
+│   ├── config.py
+│   │
+│   ├── api/
+│   │   └── routes.py
+│   │
+│   ├── sistema_experto/
+│   │   ├── inferencia.py
+│   │   ├── nlp.py
+│   │   └── motor.py
+│   │
+│   ├── base_conocimiento/
+│   │   └── plagas.py
+│   │
+│   ├── modelo_ia/   (para después)
+│   │
+│   ├── templates/
+│   │   ├── index.html
+│   │   └── chat.html
+│   │
+│   ├── static/
+│   │   └── uploads/
+│   │
+│   └── requirements.txt
+│
+├── web/     (opcional frontend avanzado)
+└── mobile/  (app móvil luego)

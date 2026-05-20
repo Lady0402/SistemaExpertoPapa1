@@ -1,0 +1,20 @@
+# Configuración del dataset para entrenamiento YOLOv8
+# Plagas de papa - Ecuador
+
+# Rutas a las imágenes (relativas a este archivo)
+train: ../dataset_papa/images/train
+val: ../dataset_papa/images/val
+
+# Número de clases
+nc: 5
+
+# Nombres de las clases (deben coincidir con los IDs en los archivos .txt)
+names:
+  0: tizon_tardio    # Phytophthora infestans
+  1: rancho          # Alternaria solani
+  2: trips           # Frankliniella occidentalis
+  3: afidos          # Myzus persicae
+  4: gusano_blanco   # Phthorimaea operculella
+
+# Opcional: ruta de test
+# test: ../dataset_papa/images/test

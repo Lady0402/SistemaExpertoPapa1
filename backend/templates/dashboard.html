@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema Experto de Plagas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+        }
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 24px;
+        }
+        .sidebar {
+            background: white;
+            border-right: 1px solid #e0e0e0;
+            min-height: calc(100vh - 60px);
+            padding: 20px 0;
+        }
+        .sidebar .nav-link {
+            color: #333;
+            border-left: 4px solid transparent;
+            padding: 12px 20px;
+            transition: all 0.3s ease;
+        }
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: #f5f5f5;
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+        .main-content {
+            padding: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+        .stat-card h6 {
+            color: #999;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .stat-card .stat-icon {
+            font-size: 40px;
+            text-align: right;
+            color: var(--primary);
+            opacity: 0.2;
+        }
+        .diagnostico-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .diagnostico-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .diagnostico-titulo {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .diagnostico-fecha {
+            font-size: 12px;
+            color: #999;
+        }
+        .confianza-badge {
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        .confianza-alta {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .confianza-media {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .confianza-baja {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .btn-nuevo-diagnostico {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-nuevo-diagnostico:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .welcome-banner h4 {
+            font-weight: bold;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand">
+                <i class="fas fa-leaf"></i> SistemaExperto
+            </span>
+            <div class="d-flex align-items-center gap-3">
+                <a href="{{ url_for('api.perfil') }}" class="text-white text-decoration-none">
+                    <i class="fas fa-user-circle"></i> {{ current_user.usuario }}
+                </a>
+                <a href="{{ url_for('api.logout') }}" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 sidebar">
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="{{ url_for('api.dashboard') }}">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="#nuevoDiagnostico">
+                        <i class="fas fa-stethoscope"></i> Nuevo Diagnóstico
+                    </a>
+                    <a class="nav-link" href="{{ url_for('api.chatbot') }}">
+                        <i class="fas fa-robot"></i> Chatbot Experto
+                    </a>
+                    <a class="nav-link" href="{{ url_for('api.deteccion') }}">
+                        <i class="fas fa-microscope"></i> Detección por Imagen
+                    </a>
+                    <a class="nav-link" href="#historial">
+                        <i class="fas fa-history"></i> Historial
+                    </a>
+                    <a class="nav-link" href="{{ url_for('api.perfil') }}">
+                        <i class="fas fa-user"></i> Mi Perfil
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Contenido Principal -->
+            <div class="col-md-9 main-content">
+                <!-- Banner de Bienvenida -->
+                <div class="welcome-banner">
+                    <h4>¡Bienvenido, {{ current_user.nombre_completo }}! 👋</h4>
+                    <p>Sistema Experto de Diagnóstico de Plagas de Papa</p>
+                    <a href="#nuevoDiagnostico" class="btn btn-light">
+                        <i class="fas fa-plus"></i> Nuevo Diagnóstico
+                    </a>
+                </div>
+
+                <!-- Estadísticas -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="stat-card">
+                            <div class="row align-items-center">
+                                <div class="col-8">
+                                    <h6>Total de Diagnósticos</h6>
+                                    <div class="stat-value">{{ stats.total_diagnosticos }}</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="stat-card">
+                            <div class="row align-items-center">
+                                <div class="col-8">
+                                    <h6>Estado del Sistema</h6>
+                                    <div class="stat-value" style="color: #28a745;">✓ Activo</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="stat-icon" style="color: #28a745;">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Plagas comunes -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="stat-card">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5>Plagas comunes en papa</h5>
+                                    <p class="mb-0 text-muted">Conoce las enfermedades que el sistema experto puede diagnosticar.</p>
+                                </div>
+                                <div class="text-end">
+                                    <span class="stat-value">{{ stats.plagas_totales }}</span>
+                                    <div class="text-muted" style="font-size: 0.9rem;">Plagas en la base de conocimiento</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                {% for plaga in stats.plagas %}
+                                <div class="col-md-6 mb-3">
+                                    <div style="border: 1px solid #e9ecef; border-radius: 12px; padding: 18px; height: 100%;">
+                                        <h6 class="mb-2">{{ plaga.nombre }}</h6>
+                                        <p class="mb-2 text-muted" style="font-size: 0.95rem;">{{ plaga.descripcion }}</p>
+                                        <p class="mb-1"><strong>Causa:</strong> {{ plaga.causa }}</p>
+                                        <p class="mb-1"><strong>Condiciones:</strong> {{ plaga.condiciones }}</p>
+                                        <p class="mb-1"><strong>Tratamiento:</strong></p>
+                                        <ul class="mb-0" style="padding-left: 18px; font-size: 0.95rem;">
+                                            {% for t in plaga.tratamiento %}
+                                            <li>{{ t }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario de Nuevo Diagnóstico -->
+                <div id="nuevoDiagnostico" class="mb-4">
+                    <div style="background: white; border-radius: 10px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <h5 class="mb-4"><i class="fas fa-stethoscope"></i> Realizar Nuevo Diagnóstico</h5>
+                        <form action="{{ url_for('api.chat') }}" method="POST">
+                            <div class="mb-3">
+                                <label for="mensaje" class="form-label">Describe el problema de tu planta:</label>
+                                <textarea class="form-control" id="mensaje" name="mensaje" rows="4" 
+                                    placeholder="Ej: Las hojas tienen manchas negras, la planta está débil, hay mucha humedad..." required></textarea>
+                                <small class="text-muted">Describe los síntomas, cambios físicos o comportamiento anormal de la planta</small>
+                            </div>
+                            <button type="submit" class="btn btn-nuevo-diagnostico">
+                                <i class="fas fa-microscope"></i> Analizar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Diagnósticos Recientes -->
+                <div id="historial">
+                    <h5 class="mb-4"><i class="fas fa-history"></i> Diagnósticos Recientes</h5>
+                    
+                    {% if stats.diagnosticos_recientes %}
+                        {% for diag in stats.diagnosticos_recientes %}
+                        <div class="diagnostico-item">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <div class="diagnostico-titulo">{{ diag.consulta[:60] }}...</div>
+                                    <div class="diagnostico-fecha">
+                                        <i class="fas fa-clock"></i>
+                                        {% if diag.fecha_creacion is string %}
+                                            {{ diag.fecha_creacion[:16] }}
+                                        {% else %}
+                                            {{ diag.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    {% set confianza_pct = ((diag.confianza or 0) * 100)|int %}
+                                    {% if confianza_pct >= 80 %}
+                                        <span class="confianza-badge confianza-alta">{{ confianza_pct }}% Confianza</span>
+                                    {% elif confianza_pct >= 60 %}
+                                        <span class="confianza-badge confianza-media">{{ confianza_pct }}% Confianza</span>
+                                    {% else %}
+                                        <span class="confianza-badge confianza-baja">{{ confianza_pct }}% Confianza</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>No hay diagnósticos recientes</p>
+                        <small>Realiza tu primer diagnóstico utilizando el formulario anterior</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "usuarios": {
+      ".read": false,
+      ".write": false
+    },
+    "usuarios_por_nombre": {
+      ".read": false,
+      ".write": false
+    },
+    "usuarios_por_email": {
+      ".read": false,
+      ".write": false
+    },
+    "diagnosticos": {
+      ".read": false,
+      ".write": false
+    },
+    "training_samples": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}

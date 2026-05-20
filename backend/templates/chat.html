@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado del Diagnóstico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+        }
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        .container-resultado {
+            max-width: 1000px;
+            margin-top: 30px;
+        }
+        .consulta-card {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .consulta-card h5 {
+            color: #1976D2;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .consulta-texto {
+            color: #333;
+            font-size: 16px;
+        }
+        .sintomas-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .sintomas-section h5 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .sintoma-badge {
+            background: #f0f7ff;
+            color: #667eea;
+            border: 1px solid #667eea;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .diagnosticos-section {
+            margin-bottom: 30px;
+        }
+        .diagnosticos-section h5 {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .diagnostico-card {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-top: 4px solid;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .diagnostico-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+        .diagnostico-card.confianza-alta {
+            border-top-color: #28a745;
+        }
+        .diagnostico-card.confianza-media {
+            border-top-color: #ffc107;
+        }
+        .diagnostico-card.confianza-baja {
+            border-top-color: #dc3545;
+        }
+        .diagnostico-titulo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .diagnostico-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .info-item {
+            display: flex;
+            align-items: center;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #666;
+            margin-right: 10px;
+        }
+        .info-valor {
+            color: #333;
+        }
+        .confianza-label {
+            font-weight: 600;
+            margin-right: 5px;
+        }
+        .confianza-bar {
+            background: #e0e0e0;
+            border-radius: 20px;
+            height: 12px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        .confianza-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+        .section-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .description-text {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .tratamiento-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .tratamiento-list li {
+            padding: 8px 0;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+            padding-left: 25px;
+            position: relative;
+        }
+        .tratamiento-list li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #28a745;
+            font-weight: bold;
+        }
+        .action-buttons {
+            margin-top: 30px;
+            text-align: center;
+        }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        .severity-badge {
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .severity-alta {
+            background: #ffebee;
+            color: #c62828;
+        }
+        .severity-media {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .severity-baja {
+            background: #f1f8e9;
+            color: #558b2f;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand">
+                <i class="fas fa-leaf"></i> SistemaExperto
+            </span>
+            <a href="{{ url_for('api.dashboard') }}" class="btn btn-outline-light btn-sm">
+                <i class="fas fa-arrow-left"></i> Volver al Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="container container-resultado">
+        <!-- Consulta Original -->
+        <div class="consulta-card">
+            <h5><i class="fas fa-question-circle"></i> Tu Consulta:</h5>
+            <div class="consulta-texto">{{ mensaje }}</div>
+        </div>
+
+        <!-- Síntomas Detectados -->
+        {% if sintomas %}
+        <div class="sintomas-section">
+            <h5><i class="fas fa-clipboard-list"></i> Síntomas Detectados:</h5>
+            <div>
+                {% for sintoma in sintomas %}
+                <span class="sintoma-badge">
+                    <i class="fas fa-check-circle"></i> {{ sintoma|replace('_', ' ')|title }}
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Diagnósticos -->
+        <div class="diagnosticos-section">
+            <h5><i class="fas fa-microscope"></i> Diagnósticos Sugeridos:</h5>
+
+            {% if diagnosticos %}
+                {% for plaga in diagnosticos %}
+                    {% set confianza_pct = (plaga.confianza * 100)|int %}
+                    {% if confianza_pct >= 80 %}
+                        {% set clase = 'confianza-alta' %}
+                    {% elif confianza_pct >= 60 %}
+                        {% set clase = 'confianza-media' %}
+                    {% else %}
+                        {% set clase = 'confianza-baja' %}
+                    {% endif %}
+
+                    <div class="diagnostico-card {{ clase }}">
+                        <div class="diagnostico-titulo">
+                            {{ plaga.nombre }}
+                        </div>
+
+                        <!-- Información del Diagnóstico -->
+                        <div class="diagnostico-info">
+                            <div class="info-item">
+                                <span class="info-label">Nivel de Confianza:</span>
+                                <span class="info-valor">
+                                    <span class="confianza-label">{{ confianza_pct }}%</span>
+                                    <div class="confianza-bar">
+                                        <div class="confianza-fill" style="width: {{ confianza_pct }}%"></div>
+                                    </div>
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Severidad:</span>
+                                <span class="info-valor">
+                                    <span class="severity-badge severity-{{ plaga.severidad|lower|replace(' ', '-') }}">
+                                        {{ plaga.severidad }}
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Descripción -->
+                        <div class="section-title">📝 Descripción</div>
+                        <div class="description-text">{{ plaga.descripcion }}</div>
+
+                        <!-- Causa -->
+                        <div class="section-title">🔍 Causa</div>
+                        <div class="description-text">{{ plaga.causa }}</div>
+
+                        <!-- Condiciones Favorables -->
+                        <div class="section-title">⚠️ Condiciones Favorables</div>
+                        <div class="description-text">{{ plaga.condiciones }}</div>
+
+                        <!-- Síntomas Coincidentes -->
+                        {% if plaga.sintomas_coincidentes %}
+                        <div class="section-title">✓ Síntomas Coincidentes</div>
+                        <div style="margin-bottom: 15px;">
+                            {% for sintoma in plaga.sintomas_coincidentes %}
+                            <span class="sintoma-badge">{{ sintoma|replace('_', ' ')|title }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Síntomas Esperados No Detectados -->
+                        {% if plaga.sintomas_faltantes %}
+                        <div class="section-title">⚠️ Síntomas Esperados No Detectados</div>
+                        <div style="margin-bottom: 15px; color: #d32f2f;">
+                            {% for sintoma in plaga.sintomas_faltantes %}
+                            <span class="sintoma-badge" style="background: #ffebee; border-color: #d32f2f; color: #d32f2f;">
+                                {{ sintoma|replace('_', ' ')|title }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Tratamiento -->
+                        <div class="section-title">💊 Tratamiento Recomendado</div>
+                        <ul class="tratamiento-list">
+                            {% for tratamiento in plaga.tratamiento %}
+                            <li>{{ tratamiento }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endfor %}
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                No se pudieron identificar plagas conocidas. Por favor, describe mejor los síntomas.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="action-buttons">
+            <a href="{{ url_for('api.dashboard') }}" class="btn btn-primary-custom">
+                <i class="fas fa-arrow-left"></i> Nuevo Diagnóstico
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

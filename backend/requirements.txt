@@ -1,0 +1,17 @@
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+Flask-Login==0.6.3
+Werkzeug==2.3.7
+firebase-admin==6.1.0
+PyJWT==2.8.0
+python-dotenv==1.0.0
+ultralytics==8.0.237
+opencv-python==4.13.0.92
+Pillow==12.2.0
+numpy==2.3.5
+requests==2.31.0
+certifi>=2024.2.2
+truststore>=0.9.1
+pip-system-certs>=4.0
+# tensorflow ya suele estar en el entorno (Teachable Machine / TM)
+# tensorflowjs es opcional; el cargador funciona solo con tensorflow

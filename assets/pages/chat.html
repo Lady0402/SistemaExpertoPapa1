@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat IA Experta - AgroDetect</title>
+  <link rel="stylesheet" href="../../css/styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<header>
+  <div class="header-content">
+    <h1>🤖 Chat IA Experta</h1>
+    <p>Conversación inteligente sobre plagas y cultivo de papa.</p>
+  </div>
+</header>
+
+<div class="main-layout">
+  <aside class="sidebar">
+    <nav class="sidebar-nav">
+      <div style="margin-bottom: 20px; text-align: center; padding-bottom: 15px; border-bottom: 1px solid #e0e0e0;">
+        <div style="font-size: 32px; margin-bottom: 8px;">🌱</div>
+        <h2 style="margin: 0; color: #1b5e20; font-size: 18px;">AgroDetect</h2>
+        <p style="margin: 4px 0 0 0; color: #999; font-size: 11px;">Sistema IA Experto</p>
+      </div>
+
+      <div class="nav-section">
+        <h3>NAVEGACIÓN PRINCIPAL</h3>
+        <ul>
+          <li><a href="dashboard.html">📊 Dashboard</a></li>
+          <li><a href="deteccion.html">🔍 Detección de Plagas</a></li>
+          <li class="active"><a href="chat.html">💬 Chat Experto</a></li>
+          <li><a href="cultivos.html">🌾 Mis Cultivos</a></li>
+        </ul>
+      </div>
+
+      <hr>
+
+      <div class="nav-section">
+        <a href="../index.html" class="btn btn-logout">🚪 Salir</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <section class="card chat-card">
+      <h2>Chat Conversacional con IA Experta</h2>
+      <p style="margin-bottom: 18px; color: #555; font-size: 14px; line-height: 1.6;">Este asistente utiliza Inteligencia Artificial (Llama 2) para responder de manera conversacional sobre plagas de papa, síntomas, identificación y recomendaciones.</p>
+
+      <div id="chat-window" class="chat-window"></div>
+
+      <div class="chat-actions">
+        <input id="chat-input" type="text" placeholder="Pregunta sobre plagas, síntomas o recomendaciones..." class="chat-input" autocomplete="off">
+        <button id="sendButton" class="btn">Enviar</button>
+      </div>
+    </section>
+
+    <section class="card chat-guide">
+      <h3>Qué puedes preguntar</h3>
+      <ul style="margin: 12px 0 0 0; padding-left: 18px; color: #555; font-size: 14px; line-height: 1.7;">
+        <li>¿Qué significa si veo manchas marrones en las hojas?</li>
+        <li>¿Cómo controlar la babosa en mi cultivo?</li>
+        <li>Recomendaciones para prevenir la lancha</li>
+        <li>¿Qué hacer si hay moho blanco?</li>
+        <li>Preguntas abiertas sobre agricultura de papa</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<script src="../../js/expertSystem.js"></script>
+<script src="../../js/chat.js"></script>
+</body>
+</html>
